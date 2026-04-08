@@ -12,15 +12,37 @@
             {% csrf_token %}
             
             <div class="form-group">
-                {{ form.content.label_tag }}
-                {{ form.content }}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    {{ form.content.label_tag }}
+                    {% if preview_mode %}
+                        <button type="submit" class="btn btn-sm btn-secondary" name="action" value="edit_markdown">
+                            Ver Markdown
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-secondary" name="action" value="preview">
+                            Ver HTML
+                        </button>
+                    {% endif %}
+                </div>
+                {% if preview_mode %}
+                    <div class="preview-container">
+                        <div class="preview-label">Vista HTML</div>
+                        <div class="preview-content">{{ preview_html|safe }}</div>
+                    </div>
+                    <input type="hidden" name="original_markdown" value="{{ original_markdown|escape }}">
+                    <input type="hidden" name="content" value="{{ original_markdown|escape }}">
+                {% else %}
+                    {{ form.content }}
+                {% endif %}
+                
                 {% if form.content.errors %}
                     <div class="alert alert-danger mt-2">{{ form.content.errors }}</div>
                 {% endif %}
             </div>
             
-            <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+            <button type="submit" class="btn btn-primary btn-lg" name="action" value="save">Save Changes</button>
             <a href="{% url 'entry' title %}" class="btn btn-secondary btn-lg">Cancel</a>
         </form>
     </div>
+
 {% endblock %}

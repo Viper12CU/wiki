@@ -34,9 +34,34 @@ def new_entry(request):
     if request.method == "POST":
         form = NewEntryForm(request.POST)
         if form.is_valid():
+            action = request.POST.get("action", "save")
             title = form.cleaned_data["title"].strip()
             content = form.cleaned_data["content"].strip()
-            
+            original_markdown = request.POST.get("original_markdown", "").strip()
+
+            if action == "preview":
+                preview_html = markdown2.markdown(content)
+                return render(request, "encyclopedia/new_entry.html", {
+                    "form": form,
+                    "preview_mode": True,
+                    "preview_html": preview_html,
+                    "original_markdown": content,
+                    "search_form": SearchForm()
+                })
+
+            if action == "edit_markdown":
+                restored_form = NewEntryForm(initial={
+                    "title": title,
+                    "content": original_markdown or content
+                })
+                return render(request, "encyclopedia/new_entry.html", {
+                    "form": restored_form,
+                    "search_form": SearchForm()
+                })
+
+            if original_markdown:
+                content = original_markdown
+
             # Verificar si ya existe una entrada con ese título
             if util.get_entry(title) is not None:
                 return render(request, "encyclopedia/new_entry.html", {
@@ -103,7 +128,34 @@ def edit_entry(request, title):
     if request.method == "POST":
         form = EditEntryForm(request.POST)
         if form.is_valid():
+            action = request.POST.get("action", "save")
             content = form.cleaned_data["content"].strip()
+            original_markdown = request.POST.get("original_markdown", "").strip()
+
+            if action == "preview":
+                preview_html = markdown2.markdown(content)
+                return render(request, "encyclopedia/edit_entry.html", {
+                    "title": title,
+                    "form": form,
+                    "preview_mode": True,
+                    "preview_html": preview_html,
+                    "original_markdown": content,
+                    "search_form": SearchForm()
+                })
+
+            if action == "edit_markdown":
+                restored_form = EditEntryForm(initial={
+                    "content": original_markdown or content
+                })
+                return render(request, "encyclopedia/edit_entry.html", {
+                    "title": title,
+                    "form": restored_form,
+                    "search_form": SearchForm()
+                })
+
+            if original_markdown:
+                content = original_markdown
+
             util.save_entry(title, content)
             return redirect("entry", title=title)
     else:
