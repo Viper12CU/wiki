@@ -1,0 +1,17 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    {{ title }} - Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <div class="entry-container">
+        <div class="entry-header d-flex justify-start align-items-end mb-4">
+            <h1>{{ title }}</h1>
+            <a href="{% url 'edit_entry' title %}">Edit</a>
+        </div>
+        <div class="entry-content">
+            {{ content|safe }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    Create New Page - Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <div class="new-entry-container">
+        <h1>Create New Page</h1>
+        
+        {% if error %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+        {% endif %}
+        
+        <form method="post" action="{% url 'new_entry' %}" class="new-entry-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="alert alert-danger mt-2">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.content.label_tag }}
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <div class="alert alert-danger mt-2">{{ form.content.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg">Create Page</button>
+            <a href="{% url 'index' %}" class="btn btn-secondary btn-lg">Cancel</a>
+        </form>
+    </div>
+{% endblock %}

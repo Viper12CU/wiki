@@ -1,0 +1,26 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    Edit {{ title }} - Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <div class="edit-entry-container">
+        <h1>Edit "{{ title }}"</h1>
+        
+        <form method="post" action="{% url 'edit_entry' title %}" class="edit-entry-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                {{ form.content.label_tag }}
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <div class="alert alert-danger mt-2">{{ form.content.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+            <a href="{% url 'entry' title %}" class="btn btn-secondary btn-lg">Cancel</a>
+        </form>
+    </div>
+{% endblock %}
